@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Lean.Pool;
 using TMPro;
 using UnityEngine;
 
@@ -26,7 +27,7 @@ public class DamageFloater : MonoBehaviour
 
     private void Awake()
     {
-        // 글자 칸이 비어 있으면 알리고 바로 지운다
+        // 글자 칸이 비어 있으면 알리고 바로 돌려보낸다
         if (_damageText == null)
         {
             Debug.LogError($"{name}: DamageText(TextMeshPro) 칸이 비어 있어 대미지를 띄울 수 없습니다.", this);
@@ -34,18 +35,18 @@ public class DamageFloater : MonoBehaviour
         }
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
-        // 먼저 사라지면 남은 트윈을 끊는다
+        // 풀로 돌아가거나 사라질 때 남은 트윈을 끊는다
         _sequence?.Kill();
     }
 
     public void Show(SClickInfo clickInfo)
     {
-        // 글자 칸이 없으면 이 오브젝트만 정리한다
+        // 글자 칸이 없으면 바로 풀로 돌려보낸다
         if (!enabled)
         {
-            Destroy(gameObject);
+            LeanPool.Despawn(gameObject);
             return;
         }
 
@@ -58,17 +59,17 @@ public class DamageFloater : MonoBehaviour
         Color color = isAuto ? _autoColor : _manualColor;
         float targetScale = isAuto ? _autoScale : _manualScale;
 
-        // 작게 시작해 투명하지 않은 상태로 보여 준다
+        // 재사용되므로 색과 크기를 처음 상태로 되돌려 시작한다
         color.a = 1f;
         _damageText.color = color;
         transform.localScale = Vector3.one * (targetScale * _popStartScale);
 
-        // 튀어나오기, 위로 오르기, 흐려지기를 동시에 시작하고 끝나면 지운다
+        // 튀어나오기, 위로 오르기, 흐려지기를 동시에 시작하고 끝나면 풀로 돌려보낸다
         _sequence?.Kill();
         _sequence = DOTween.Sequence();
         _sequence.Join(transform.DOScale(targetScale, _popDuration).SetEase(Ease.OutBack));
         _sequence.Join(transform.DOMoveY(transform.position.y + _riseDistance, _riseDuration));
         _sequence.Insert(_fadeDelay, DOTween.To(() => _damageText.alpha, value => _damageText.alpha = value, 0f, _riseDuration - _fadeDelay));
-        _sequence.OnComplete(() => Destroy(gameObject));
+        _sequence.OnComplete(() => LeanPool.Despawn(gameObject));
     }
 }
