@@ -14,7 +14,7 @@ public class Capybara : MonoBehaviour
     public void Hit(SClickInfo clickInfo)
     {
         // 골드를 얻는다
-        GameManager.Instance.GetGold(clickInfo.Damage);
+        CurrencyManager.Instance.Add(CurrencyType.Gold, clickInfo.Damage);
 
         // 클릭 종류에 맞는 피드백을 재생한다
         if (_feedBackContainer != null)

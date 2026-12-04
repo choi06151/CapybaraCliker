@@ -9,34 +9,28 @@ public class UI_Currency : MonoBehaviour
 
     private void Start()
     {
-        // GameManager의 Awake가 끝난 뒤인 Start에서 구독한다
-        GameManager.Instance.OnGoldChanged += RefreshGold;
-        GameManager.Instance.OnGemChanged += RefreshGem;
+        // CurrencyManager의 Awake가 끝난 뒤인 Start에서 구독한다
+        CurrencyManager.Instance.OnCurrencyChanged += Refresh;
 
         // 처음 값을 한 번 표시한다
-        RefreshGold(GameManager.Instance.Gold);
-        RefreshGem(GameManager.Instance.Gem);
+        Refresh();
     }
 
     private void OnDestroy()
     {
-        // GameManager가 먼저 사라졌을 수 있으므로 확인한 뒤 구독을 해제한다
-        if (GameManager.Instance == null)
+        // CurrencyManager가 먼저 사라졌을 수 있으므로 확인한 뒤 구독을 해제한다
+        if (CurrencyManager.Instance == null)
         {
             return;
         }
 
-        GameManager.Instance.OnGoldChanged -= RefreshGold;
-        GameManager.Instance.OnGemChanged -= RefreshGem;
+        CurrencyManager.Instance.OnCurrencyChanged -= Refresh;
     }
 
-    private void RefreshGold(double gold)
+    private void Refresh()
     {
-        _goldText.text = gold.ToFormattedString();
-    }
-
-    private void RefreshGem(double gem)
-    {
-        _gemText.text = gem.ToFormattedString();
+        // 골드와 젬 텍스트를 현재 잔액으로 바꾼다
+        _goldText.text = CurrencyManager.Instance.Get(CurrencyType.Gold).ToFormattedString();
+        _gemText.text = CurrencyManager.Instance.Get(CurrencyType.Gem).ToFormattedString();
     }
 }
