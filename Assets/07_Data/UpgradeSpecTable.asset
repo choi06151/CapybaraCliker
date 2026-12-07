@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7acb44a254b786348ab8c9f7816e6c89, type: 3}
+  m_Name: UpgradeSpecTable
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeSpecTableSO
+  _specs:
+  - _type: 0
+    _name: "\uD074\uB9AD \uAC15\uD654"
+    _descriptionFormat: "\uD074\uB9AD \uD30C\uC6CC +{0}"
+    _costCurrencyType: 0
+    _baseCost: 10
+    _costGrowthRate: 1.15
+    _effectPerLevel: 1
+    _maxLevel: 50
+  - _type: 1
+    _name: "\uD074\uB9AD \uC99D\uD3ED"
+    _descriptionFormat: "\uD074\uB9AD \uD30C\uC6CC +{0}%"
+    _costCurrencyType: 0
+    _baseCost: 100
+    _costGrowthRate: 1.25
+    _effectPerLevel: 5
+    _maxLevel: 20
+  - _type: 2
+    _name: "\uC624\uB9AC \uD6C8\uB828"
+    _descriptionFormat: "\uC790\uB3D9 \uD30C\uC6CC +{0}"
+    _costCurrencyType: 0
+    _baseCost: 50
+    _costGrowthRate: 1.15
+    _effectPerLevel: 1
+    _maxLevel: 50
+  - _type: 3
+    _name: "\uC624\uB9AC \uC99D\uD3ED"
+    _descriptionFormat: "\uC790\uB3D9 \uD30C\uC6CC +{0}%"
+    _costCurrencyType: 0
+    _baseCost: 500
+    _costGrowthRate: 1.25
+    _effectPerLevel: 5
+    _maxLevel: 20
+  - _type: 4
+    _name: "\uCE74\uD53C\uBC14\uB77C \uCD95\uBCF5"
+    _descriptionFormat: "\uBAA8\uB4E0 \uD30C\uC6CC +{0}%"
+    _costCurrencyType: 0
+    _baseCost: 5000
+    _costGrowthRate: 1.5
+    _effectPerLevel: 3
+    _maxLevel: 10

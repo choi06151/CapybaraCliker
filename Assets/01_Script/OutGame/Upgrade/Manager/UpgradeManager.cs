@@ -10,7 +10,7 @@ public class UpgradeManager : SingletonBehavior<UpgradeManager>
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
 
     // 레벨이 오른 업그레이드를 넘겨 알린다
-    public event Action<Upgrade> OnUpgradeChanged;
+    public event Action<IReadOnlyUpgrade> OnUpgradeChanged;
 
     protected override void Awake()
     {
@@ -37,7 +37,19 @@ public class UpgradeManager : SingletonBehavior<UpgradeManager>
         }
     }
 
-    public Upgrade Get(UpgradeType type)
+    // 클릭 파워: 저장하지 않고 읽을 때마다 업그레이드 효과로 계산한다
+    public double ClickPower =>
+        (1 + _upgrades[UpgradeType.ClickFlat].Effect)
+        * (1 + _upgrades[UpgradeType.ClickPercent].Effect / 100)
+        * (1 + _upgrades[UpgradeType.AllPercent].Effect / 100);
+
+    // 자동 파워: 저장하지 않고 읽을 때마다 업그레이드 효과로 계산한다
+    public double AutoPower =>
+        (1 + _upgrades[UpgradeType.AutoFlat].Effect)
+        * (1 + _upgrades[UpgradeType.AutoPercent].Effect / 100)
+        * (1 + _upgrades[UpgradeType.AllPercent].Effect / 100);
+
+    public IReadOnlyUpgrade Get(UpgradeType type)
     {
         return _upgrades[type];
     }

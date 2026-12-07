@@ -47,7 +47,7 @@ public class Clicker : MonoBehaviour
         if (hitCollider != null && hitCollider.TryGetComponent(out Capybara capybara))
         {
             SClickInfo clickInfo = new SClickInfo(
-                GameManager.Instance.ClickPower,
+                UpgradeManager.Instance.ClickPower,
                 worldPosition,
                 EClickType.Manual);
             capybara.Hit(clickInfo);

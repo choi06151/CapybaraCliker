@@ -35,7 +35,7 @@ public class AutoClicker : MonoBehaviour
         // 자동 클릭 정보를 만들어 카피바라를 때린다
         _elapsed = 0f;
         SClickInfo clickInfo = new SClickInfo(
-            GameManager.Instance.AutoPower,
+            UpgradeManager.Instance.AutoPower,
             _capybara.transform.position,
             EClickType.Auto);
         _capybara.Hit(clickInfo);
