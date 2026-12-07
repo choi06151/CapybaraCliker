@@ -1,13 +1,19 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-// 업그레이드 다섯 종류의 지금 레벨을 들고 있고, 레벨이 오르면 이벤트로 알리는 클래스
+// 업그레이드 다섯 종류의 지금 레벨을 들고 있고, 레벨이 오르면 저장하고 이벤트로 알리는 클래스
 public class UpgradeManager : SingletonBehavior<UpgradeManager>
 {
+    private const string LoginSceneName = "LoginScene";
+
     [SerializeField] private UpgradeSpecTableSO _specTable;
 
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
+
+    // 로그인한 이메일이 없으면 저장소를 만들지 못하므로 null이고, 그때는 저장하지 않는다
+    private IUpgradeRepository _repository;
 
     // 레벨이 오른 업그레이드를 넘겨 알린다
     public event Action<IReadOnlyUpgrade> OnUpgradeChanged;
@@ -30,10 +36,23 @@ public class UpgradeManager : SingletonBehavior<UpgradeManager>
         // 다섯 종류가 한 번씩 있는지 확인한다
         ValidateTable();
 
-        // 테이블의 줄마다 레벨 0의 Upgrade를 만든다
+        // 로그인한 이메일로 계정마다 따로 저장하는 저장소를 만든다
+        string email = AccountManager.Instance != null ? AccountManager.Instance.LoggedInEmail : null;
+        if (string.IsNullOrEmpty(email))
+        {
+            // 로그인 없이 시작했으면 경고를 남기고 LoginScene을 연다
+            Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 엽니다.");
+            SceneManager.LoadScene(LoginSceneName);
+        }
+        else
+        {
+            _repository = new PlayerPrefsUpgradeRepository(email);
+        }
+
+        // 테이블의 줄마다 Upgrade를 만든다. 저장된 레벨을 불러오고, 저장소가 없으면 레벨 0으로 둔다
         foreach (UpgradeSpec spec in _specTable.Specs)
         {
-            _upgrades.Add(spec.Type, new Upgrade(spec));
+            _upgrades.Add(spec.Type, _repository != null ? _repository.Load(spec) : new Upgrade(spec));
         }
     }
 
@@ -62,7 +81,8 @@ public class UpgradeManager : SingletonBehavior<UpgradeManager>
             return false;
         }
 
-        // 올랐으면 알린다
+        // 올랐으면 저장하고 알린다
+        _repository?.Save(_upgrades[type]);
         OnUpgradeChanged?.Invoke(_upgrades[type]);
         return true;
     }

@@ -22,6 +22,10 @@ public class AccountManager : SingletonBehavior<AccountManager>
             return;
         }
 
+        // 장면이 바뀌어도 로그인한 계정이 사라지지 않게 한다 (DontDestroyOnLoad는 최상위 오브젝트에만 먹으므로 부모에서 떼어 낸다)
+        transform.SetParent(null);
+        DontDestroyOnLoad(gameObject);
+
         // 저장된 로그인 상태를 불러온다
         LoggedInEmail = _authService.LoggedInEmail;
     }
