@@ -33,6 +33,9 @@ public class UI_Login : MonoBehaviour
     [SerializeField] private Button _modeButton;
     [SerializeField] private TextMeshProUGUI _modeLinkText;
 
+    private readonly EmailSpecification _emailSpecification = new EmailSpecification();
+    private readonly PasswordSpecification _passwordSpecification = new PasswordSpecification();
+
     private bool _isLoading;
     private bool _isSignUpMode;
     private TextMeshProUGUI _loginButtonLabel;
@@ -48,8 +51,9 @@ public class UI_Login : MonoBehaviour
         // 버튼 입력과 입력 칸의 변화를 받는다
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
         _modeButton.onClick.AddListener(OnModeButtonClicked);
-        _passwordInput.onValueChanged.AddListener(OnPasswordChanged);
-        _confirmInput.onValueChanged.AddListener(OnPasswordChanged);
+        _emailInput.onValueChanged.AddListener(OnInputChanged);
+        _passwordInput.onValueChanged.AddListener(OnInputChanged);
+        _confirmInput.onValueChanged.AddListener(OnInputChanged);
     }
 
     private void OnDestroy()
@@ -57,8 +61,9 @@ public class UI_Login : MonoBehaviour
         // 구독을 모두 해제한다
         _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
         _modeButton.onClick.RemoveListener(OnModeButtonClicked);
-        _passwordInput.onValueChanged.RemoveListener(OnPasswordChanged);
-        _confirmInput.onValueChanged.RemoveListener(OnPasswordChanged);
+        _emailInput.onValueChanged.RemoveListener(OnInputChanged);
+        _passwordInput.onValueChanged.RemoveListener(OnInputChanged);
+        _confirmInput.onValueChanged.RemoveListener(OnInputChanged);
     }
 
     private void OnModeButtonClicked()
@@ -73,12 +78,11 @@ public class UI_Login : MonoBehaviour
         SetMode(!_isSignUpMode);
     }
 
-    private void OnPasswordChanged(string _)
+    private void OnInputChanged(string _)
     {
-        // 비밀번호와 확인 칸이 같은지 안내 글로 보인다
-        _matchMessageText.text = _passwordInput.text == _confirmInput.text
-            ? "비밀번호가 일치합니다"
-            : "비밀번호가 일치하지 않습니다";
+        // 입력이 바뀔 때마다 비밀번호 일치와 명세 통과 여부를 다시 보인다
+        RefreshMatchMessage();
+        RefreshValidation();
     }
 
     private void OnLoginButtonClicked()
@@ -113,8 +117,42 @@ public class UI_Login : MonoBehaviour
         _loginButtonLabel.text = isSignUpMode ? SignUpLabel : LogInLabel;
         _modeLinkText.text = isSignUpMode ? ToLogInLink : ToSignUpLink;
 
-        // 확인 칸이 비었을 때의 일치 안내를 갱신한다
-        OnPasswordChanged(string.Empty);
+        // 바뀐 모드에 맞게 일치 안내와 버튼 상태를 갱신한다
+        RefreshMatchMessage();
+        RefreshValidation();
+    }
+
+    private void RefreshMatchMessage()
+    {
+        // 비밀번호와 확인 칸이 같은지 안내 글로 보인다
+        _matchMessageText.text = _passwordInput.text == _confirmInput.text
+            ? "비밀번호가 일치합니다"
+            : "비밀번호가 일치하지 않습니다";
+    }
+
+    private void RefreshValidation()
+    {
+        // 이메일과 비밀번호가 명세를 지키는지, 가입 모드면 확인 칸이 같은지 검사한다
+        bool isEmailValid = _emailSpecification.IsSatisfiedBy(_emailInput.text);
+        bool isPasswordValid = _passwordSpecification.IsSatisfiedBy(_passwordInput.text);
+        bool isConfirmValid = !_isSignUpMode || _passwordInput.text == _confirmInput.text;
+
+        // 입력이 있는데 틀린 칸의 까닭을 안내 글로 보인다 (아직 비어 있는 칸은 나무라지 않는다)
+        if (!isEmailValid && _emailInput.text.Length > 0)
+        {
+            _messageText.text = _emailSpecification.ErrorMessage;
+        }
+        else if (!isPasswordValid && _passwordInput.text.Length > 0)
+        {
+            _messageText.text = _passwordSpecification.ErrorMessage;
+        }
+        else
+        {
+            _messageText.text = string.Empty;
+        }
+
+        // 모두 유효할 때만 버튼을 누를 수 있게 한다
+        _loginButton.interactable = isEmailValid && isPasswordValid && isConfirmValid;
     }
 
     private void SignUp()
@@ -140,7 +178,7 @@ public class UI_Login : MonoBehaviour
             return;
         }
 
-        // 성공하면 로그인 모드로 돌아가 가입 완료를 알리고, 비밀번호는 비운다
+        // 성공하면 로그인 모드로 돌아가 비밀번호를 비우고 가입 완료를 알린다
         SetMode(false);
         _passwordInput.text = string.Empty;
         _messageText.text = "가입되었습니다. 로그인해 주세요.";
@@ -169,7 +207,7 @@ public class UI_Login : MonoBehaviour
 
     private bool TryCreateAccount(out Account account)
     {
-        // 이메일·비밀번호 꼴이 틀리면 만들 수 없으므로 까닭을 안내 글로 보인다
+        // 명세는 버튼을 막아 주지만, 계정을 만들 때도 한 번 더 확인해 까닭을 안내 글로 보인다
         try
         {
             account = new Account(_emailInput.text, _passwordInput.text);
