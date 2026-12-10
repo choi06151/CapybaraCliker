@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "재화와 업그레이드 구조",
+    "locale": "ko",
+    "output": ".archify/architecture-currency-upgrade-20261204-150548/currency-upgrade.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "all",
+      "entries": {
+        "frontend": { "label": "UI" },
+        "backend": { "label": "UseCase" },
+        "cloud": { "label": "Manager" },
+        "messagebus": { "label": "Domain" },
+        "database": { "label": "Repository" },
+        "external": { "label": "인게임" },
+        "security": { "visible": false }
+      }
+    }
+  },
+  "components": [
+    { "id": "ui_currency", "type": "frontend", "label": "UI_Currency", "sublabel": "골드·젬 텍스트 갱신", "tag": "UI", "pos": [145, 70], "size": [190, 56] },
+    { "id": "mgr_currency", "type": "cloud", "label": "CurrencyManager", "sublabel": "잔액 보관·저장·알림", "tag": "Manager", "pos": [145, 340], "size": [190, 56] },
+    { "id": "d_currency_type", "type": "messagebus", "label": "CurrencyType", "sublabel": "Gold · Gem", "tag": "Domain", "pos": [30, 490], "size": [190, 56] },
+    { "id": "d_currency", "type": "messagebus", "label": "Currency", "sublabel": "종류 + 금액 값 객체", "tag": "Domain", "pos": [270, 490], "size": [190, 56] },
+    { "id": "r_icr", "type": "database", "label": "ICurrencyRepository", "sublabel": "Save · Load 약속", "tag": "Repository", "pos": [145, 640], "size": [190, 56] },
+    { "id": "r_playerprefs", "type": "database", "label": "PlayerPrefsCurrencyRepository", "sublabel": "PlayerPrefs에 저장", "tag": "Repository", "pos": [125, 740], "size": [230, 56] },
+
+    { "id": "ig_clicker", "type": "external", "label": "Clicker", "sublabel": "손 클릭", "tag": "인게임", "pos": [590, 250], "size": [190, 56] },
+    { "id": "ig_capybara", "type": "external", "label": "Capybara", "sublabel": "Hit로 골드 획득", "tag": "인게임", "pos": [590, 340], "size": [190, 56] },
+    { "id": "ig_auto", "type": "external", "label": "AutoClicker", "sublabel": "오리 자동 공격", "tag": "인게임", "pos": [590, 430], "size": [190, 56] },
+
+    { "id": "ui_upgrade_item", "type": "frontend", "label": "UI_UpgradeItem", "sublabel": "업그레이드 한 줄·구매 버튼", "tag": "UI", "pos": [1140, 70], "size": [190, 56] },
+    { "id": "uc_purchase", "type": "backend", "label": "PurchaseUpgradeUseCase", "sublabel": "구매 가능 확인·실행", "tag": "UseCase", "pos": [880, 190], "size": [190, 56] },
+    { "id": "mgr_upgrade", "type": "cloud", "label": "UpgradeManager", "sublabel": "레벨·파워 계산·알림", "tag": "Manager", "pos": [1140, 340], "size": [190, 56] },
+    { "id": "d_upgrade", "type": "messagebus", "label": "Upgrade", "sublabel": "기획 값 + 지금 레벨", "tag": "Domain", "pos": [880, 490], "size": [190, 56] },
+    { "id": "d_ireadonly", "type": "messagebus", "label": "IReadOnlyUpgrade", "sublabel": "읽기 전용 약속", "tag": "Domain", "pos": [1140, 490], "size": [190, 56] },
+    { "id": "d_so", "type": "messagebus", "label": "UpgradeSpecTableSO", "sublabel": "기획 값 목록 에셋", "tag": "Domain", "pos": [1400, 490], "size": [190, 56] },
+    { "id": "d_spec", "type": "messagebus", "label": "UpgradeSpec", "sublabel": "업그레이드 한 줄의 기획 값", "tag": "Domain", "pos": [880, 590], "size": [190, 56] },
+    { "id": "d_type", "type": "messagebus", "label": "UpgradeType", "sublabel": "업그레이드 5종", "tag": "Domain", "pos": [1140, 590], "size": [190, 56] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "재화 (Currency)", "wraps": ["ui_currency", "mgr_currency", "d_currency_type", "d_currency", "r_icr", "r_playerprefs"] },
+    { "kind": "region", "label": "인게임", "wraps": ["ig_clicker", "ig_capybara", "ig_auto"] },
+    { "kind": "region", "label": "업그레이드 (Upgrade)", "wraps": ["ui_upgrade_item", "uc_purchase", "mgr_upgrade", "d_upgrade", "d_ireadonly", "d_so", "d_spec", "d_type"] }
+  ],
+  "connections": [
+    { "id": "cur-ui-get", "from": "ui_currency", "to": "mgr_currency", "label": "Get 호출" },
+    { "id": "cur-ui-sub", "from": "ui_currency", "to": "mgr_currency", "label": "OnCurrencyChanged 구독", "variant": "dashed", "fromSide": "left", "toSide": "left", "via": [[100, 98], [100, 368]] },
+    { "id": "cur-mgr-currency", "from": "mgr_currency", "to": "d_currency", "label": "잔액 사용", "fromSide": "bottom", "toSide": "top" },
+    { "id": "cur-mgr-type", "from": "mgr_currency", "to": "d_currency_type", "label": "종류 사용", "fromSide": "bottom", "toSide": "top" },
+    { "id": "cur-mgr-repo", "from": "mgr_currency", "to": "r_icr", "label": "Load · Save 호출", "fromSide": "bottom", "toSide": "top" },
+    { "id": "cur-impl", "from": "r_playerprefs", "to": "r_icr", "label": "구현", "variant": "emphasis", "fromSide": "top", "toSide": "bottom" },
+    { "id": "cur-repo-currency", "from": "r_icr", "to": "d_currency", "label": "Currency 저장·반환", "fromSide": "right", "toSide": "bottom" },
+
+    { "id": "ig-clicker-hit", "from": "ig_clicker", "to": "ig_capybara", "label": "Hit 호출", "fromSide": "bottom", "toSide": "top" },
+    { "id": "ig-auto-hit", "from": "ig_auto", "to": "ig_capybara", "label": "Hit 호출", "fromSide": "top", "toSide": "bottom" },
+    { "id": "ig-capybara-add", "from": "ig_capybara", "to": "mgr_currency", "label": "Add(골드) 호출", "variant": "emphasis", "fromSide": "left", "toSide": "right" },
+    { "id": "ig-clicker-power", "from": "ig_clicker", "to": "mgr_upgrade", "label": "ClickPower 읽기", "fromSide": "right", "toSide": "left" },
+    { "id": "ig-auto-power", "from": "ig_auto", "to": "mgr_upgrade", "label": "AutoPower 읽기", "fromSide": "right", "toSide": "left" },
+
+    { "id": "up-ui-usecase", "from": "ui_upgrade_item", "to": "uc_purchase", "label": "CanExecute · Execute 호출", "fromSide": "bottom", "toSide": "top" },
+    { "id": "up-ui-get", "from": "ui_upgrade_item", "to": "mgr_upgrade", "label": "Get 호출", "fromSide": "bottom", "toSide": "top" },
+    { "id": "up-ui-sub", "from": "ui_upgrade_item", "to": "mgr_upgrade", "label": "OnUpgradeChanged 구독", "variant": "dashed", "fromSide": "right", "toSide": "right", "via": [[1380, 98], [1380, 368]] },
+    { "id": "up-ui-sub-cur", "from": "ui_upgrade_item", "to": "mgr_currency", "label": "OnCurrencyChanged 구독", "variant": "dashed", "fromSide": "top", "toSide": "right", "via": [[1235, 20], [505, 20], [505, 368]] },
+    { "id": "up-usecase-mgr", "from": "uc_purchase", "to": "mgr_upgrade", "label": "Get · TryLevelUp 호출", "fromSide": "bottom", "toSide": "top" },
+    { "id": "up-usecase-cur", "from": "uc_purchase", "to": "mgr_currency", "label": "Get · TrySpend 호출", "fromSide": "left", "toSide": "right", "via": [[545, 218], [545, 368]] },
+    { "id": "up-mgr-upgrade", "from": "mgr_upgrade", "to": "d_upgrade", "label": "생성 · TryLevelUp 호출", "fromSide": "bottom", "toSide": "top" },
+    { "id": "up-mgr-readonly", "from": "mgr_upgrade", "to": "d_ireadonly", "label": "읽기 전용으로 전달", "fromSide": "bottom", "toSide": "top" },
+    { "id": "up-mgr-so", "from": "mgr_upgrade", "to": "d_so", "label": "기획 값 읽기", "fromSide": "bottom", "toSide": "top" },
+    { "id": "up-impl", "from": "d_upgrade", "to": "d_ireadonly", "label": "구현", "variant": "emphasis", "fromSide": "right", "toSide": "left" },
+    { "id": "up-upgrade-spec", "from": "d_upgrade", "to": "d_spec", "label": "기획 값 보유", "fromSide": "bottom", "toSide": "top" },
+    { "id": "up-upgrade-cost", "from": "d_upgrade", "to": "d_currency", "label": "Cost를 Currency로 반환", "fromSide": "left", "toSide": "right", "labelDy": 18 },
+    { "id": "up-so-spec", "from": "d_so", "to": "d_spec", "label": "목록 보유", "fromSide": "bottom", "toSide": "bottom", "via": [[1495, 670], [975, 670]] },
+    { "id": "up-spec-type", "from": "d_spec", "to": "d_type", "label": "종류", "fromSide": "right", "toSide": "left" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "선 읽는 법", "items": ["실선: 메서드 호출·사용", "점선: 이벤트 구독 (+=)", "굵은 선: 인터페이스 구현", "색: 위에서 아래로 UI·UseCase·Manager·Domain·Repository"] },
+    { "dot": "emerald", "title": "재화", "items": ["CurrencyManager가 잔액을 Currency로 들고 바뀔 때 저장하고 알림", "저장소 구현체는 매니저가 만들고 인터페이스로만 쓴다", "UseCase 줄은 없다"] },
+    { "dot": "violet", "title": "업그레이드", "items": ["Get·이벤트는 읽기 전용 약속만 넘기고 레벨은 TryLevelUp으로만 오른다", "구매는 UseCase가 재화를 낸 뒤 레벨을 올린다", "ClickPower·AutoPower는 읽을 때마다 계산하고 저장은 없다"] }
+  ]
+}

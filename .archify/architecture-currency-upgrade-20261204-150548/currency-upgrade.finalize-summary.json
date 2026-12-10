@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\choi0\\Desktop\\Projects\\CapybaraCliker\\.archify\\architecture-currency-upgrade-20261204-150548\\candidate.json",
+    "sha256": "45ad76928043a0469b37ef7edaacc9606f7973be60c8f9e20ec50eaeaad7d7c8",
+    "bytes": 8812
+  },
+  "artifact": {
+    "path": "C:\\Users\\choi0\\Desktop\\Projects\\CapybaraCliker\\.archify\\architecture-currency-upgrade-20261204-150548\\currency-upgrade.html",
+    "sha256": "83615dca3ff05a4adf14c8a962cbb9c9b0ddc1d7391e92cdfd5eaddbdd4938ce",
+    "bytes": 984705
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\choi0\\Desktop\\Projects\\CapybaraCliker\\.archify\\architecture-currency-upgrade-20261204-150548\\currency-upgrade.finalize.json",
+    "summaryReceipt": "C:\\Users\\choi0\\Desktop\\Projects\\CapybaraCliker\\.archify\\architecture-currency-upgrade-20261204-150548\\currency-upgrade.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\choi0\\Desktop\\Projects\\CapybaraCliker\\.archify\\architecture-currency-upgrade-20261204-150548\\currency-upgrade.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-04T06:07:06.636Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3171,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 1,
+      "routesOverSuggestedStretch": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "up-ui-sub",
+            "from": "ui_upgrade_item",
+            "to": "mgr_upgrade",
+            "label": "OnUpgradeChanged 구독",
+            "collectionIndex": 14,
+            "artifactIndex": 15
+          },
+          "bends": 2,
+          "stretch": 1.37
+        },
+        {
+          "relationship": {
+            "id": "up-ui-sub-cur",
+            "from": "ui_upgrade_item",
+            "to": "mgr_currency",
+            "label": "OnCurrencyChanged 구독",
+            "collectionIndex": 15,
+            "artifactIndex": 16
+          },
+          "bends": 3,
+          "stretch": 1.083
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "mgr_currency has 3 relationships facing its right side, which fits 2 ports: make that side at least 60px, or move some of those neighbours so they face another side of mgr_currency.",
+      "mgr_upgrade has 4 relationships facing its left side, which fits 2 ports: make that side at least 74px, or move some of those neighbours so they face another side of mgr_upgrade.",
+      "ui_upgrade_item → mgr_upgrade needs 2 bends: move node ui_upgrade_item or mgr_upgrade so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "ui_upgrade_item → mgr_currency needs 3 bends: move node ui_upgrade_item or mgr_currency so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}
