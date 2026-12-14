@@ -1,8 +1,10 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 // 지역(챕터) 아이콘을 격자로 보여 주고 누르면 그 지역으로 들어가는 첫 화면 클래스
 public class UI_RegionList : MonoBehaviour
 {
+    [SerializeField] private Button _comicButton;
     [SerializeField] private Transform _content;
     [SerializeField] private UI_RegionItem _itemPrefab;
 
@@ -11,8 +13,11 @@ public class UI_RegionList : MonoBehaviour
 
     public void Init(UI_Encyclopedia encyclopedia)
     {
-        // 화면 전환을 부탁할 중심 클래스를 기억한다
+        // 1. 화면 전환을 부탁할 중심 클래스를 기억한다
         _encyclopedia = encyclopedia;
+
+        // 2. 코믹 버튼을 누르면 코믹 목록으로 간다
+        _comicButton.onClick.AddListener(_encyclopedia.ShowComics);
     }
 
     public async void Show()
