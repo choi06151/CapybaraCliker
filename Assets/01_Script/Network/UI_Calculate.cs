@@ -1,9 +1,16 @@
 using System.Collections;
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
+using System.Threading.Tasks;
+
+// Calculate/Add가 반환해주는 JSON <-> Class 직렬화 객체
+[System.Serializable]
+public class CalculateResult
+{
+    public float result;
+}
 
 public class UI_Calculate : MonoBehaviour
 {
@@ -32,19 +39,33 @@ public class UI_Calculate : MonoBehaviour
         _subButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Sub));
         _mulButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Mul));
         _divButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Div));
-
     }
 
-    private void OnOperationButtonClick(OperationType type)
+    private async void OnOperationButtonClick(OperationType type)
     {
         int number1 = int.Parse(_number1Input.text);
         int number2 = int.Parse(_number2Input.text);
 
-        StartCoroutine(GetCalculate(number1, number2, type));
+        // 1. 결과값을 네트워크로 받아오고
+        // 호출과 결과값을 기다릴수있고 UI와 분리할수도 있다.
+        string result = await GetCalculateAsync(number1, number2, type);
+
+        // 2. 그 결과값을 UI에 적용하고싶다.
+        // result = "{result: 68}"
+
+
+        /**
+          이 방식은 빠르게 테스트할 때 좋지만... 결국 오타를 내고 가독성이 낮아진다.
+             JObject json = JObject.Parse(result);
+             _resultText.text = json["result"].ToString();
+         */
+
+        CalculateResult calculateResult = JsonUtility.FromJson<CalculateResult>(result);
+        _resultText.text = calculateResult.result.ToString();
     }
 
 
-    private IEnumerator GetCalculate(int number1, int number2, OperationType type)
+    private async Task<string> GetCalculateAsync(int number1, int number2, OperationType type)
     {
         // 매개변수 파라미터
         string finalUrl = $"{_url}/{type.ToString().ToLower()}?number1={number1}&number2={number2}";
@@ -53,25 +74,16 @@ public class UI_Calculate : MonoBehaviour
         UnityWebRequest request = UnityWebRequest.Get(finalUrl);
 
         // 2. 요청을 보낸다. 응답을 비동기로 기다린다. 
-        yield return request.SendWebRequest();
+        await request.SendWebRequest(); // 최종 반환 형태는 실행 중인 작업
 
         // 3. 요청이 실패한다면 이유를 확인하다.
         if (request.result != UnityWebRequest.Result.Success)
         {
             Debug.LogError($"텍스트를 받지 못했습니다: {request.result}, {request.error}");
-            yield break;
+            return null;
         }
 
-        // HTTP 요청에 대한 응답 코드 확인
-        // 성공: 200번대
-        // 나의 실패: 400번대
-        // 너의 실패: 500번대
-        Debug.Log(request.responseCode);
-
-        // 응답의 데이터를 확인한다.
-        Debug.Log(request.downloadHandler.text);
-
-        _resultText.text = request.downloadHandler.text;
+        return request.downloadHandler.text;
     }
 
 }
