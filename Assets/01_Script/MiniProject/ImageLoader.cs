@@ -12,7 +12,7 @@ public static class ImageLoader
 
     private static readonly Dictionary<string, Texture2D> Cache = new Dictionary<string, Texture2D>();
 
-    public static async Task LoadAsync(RawImage target, string url)
+    public static async Task LoadAsync(RawImage target, string url, bool useCache = true)
     {
         // 1. 주소가 비어 있으면 아무것도 하지 않는다
         if (string.IsNullOrEmpty(url))
@@ -21,7 +21,7 @@ public static class ImageLoader
         }
 
         // 2. 이미 받은 이미지면 바로 넣는다
-        if (Cache.TryGetValue(url, out Texture2D cached) && cached != null)
+        if (useCache && Cache.TryGetValue(url, out Texture2D cached) && cached != null)
         {
             target.texture = cached;
             target.color = Color.white;
@@ -41,7 +41,11 @@ public static class ImageLoader
 
         // 5. 이미지를 기억해 두고 부드럽게 나타나게 한다
         Texture2D texture = DownloadHandlerTexture.GetContent(request);
-        Cache[url] = texture;
+        if (useCache)
+        {
+            Cache[url] = texture;
+        }
+
         target.texture = texture;
         target.DOFade(1f, FadeDuration);
     }
