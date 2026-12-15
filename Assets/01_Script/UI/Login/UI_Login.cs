@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -39,7 +40,7 @@ public class UI_Login : MonoBehaviour
         _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
     }
 
-    private void OnLoginButtonClicked()
+    private async void OnLoginButtonClicked()
     {
         // 이미 불러오는 중이면 두 번 불러오지 않도록 무시한다
         if (_isLoading)
@@ -59,16 +60,20 @@ public class UI_Login : MonoBehaviour
             return;
         }
 
-        // 로그인을 시도하고, 실패하면 까닭을 안내 글로 보인다
-        AuthResult result = AccountManager.Instance.TryLogIn(account);
+        // 서버 응답을 기다리는 동안 버튼을 또 눌러도 무시한다
+        _isLoading = true;
+        _messageText.text = "로그인 중...";
+
+        // 서버에 로그인을 요청하고, 실패하면 까닭을 안내 글로 보인다
+        AuthResult result = await AccountManager.Instance.TryLogInAsync(account);
         if (!result.IsSuccess)
         {
+            _isLoading = false;
             _messageText.text = GetFailMessage(result.FailReason.Value);
             return;
         }
 
         // 성공하면 로딩 화면을 보이며 GameScene을 연다
-        _isLoading = true;
         StartCoroutine(LoadGameScene());
     }
 
@@ -111,6 +116,8 @@ public class UI_Login : MonoBehaviour
                 return "가입하지 않은 이메일입니다.";
             case AuthFailReason.WrongPassword:
                 return "비밀번호가 맞지 않습니다.";
+            case AuthFailReason.ServerError:
+                return "서버에 연결할 수 없습니다.";
             default:
                 return "로그인에 실패했습니다.";
         }

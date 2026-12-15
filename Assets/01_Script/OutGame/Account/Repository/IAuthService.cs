@@ -1,12 +1,11 @@
-﻿// 계정을 저장하고 가입·로그인을 확인하는 인증 서비스의 약속
+using Cysharp.Threading.Tasks;
+
+// 서버에 가입·로그인·로그아웃을 요청하는 인증 서비스의 약속
 public interface IAuthService
 {
-    // 로그인 중인 이메일이다. 로그인 중이 아니면 null이다.
-    string LoggedInEmail { get; }
+    UniTask<AuthResult> SignUpAsync(Account account);
 
-    AuthResult SignUp(Account account);
+    UniTask<AuthResult> LogInAsync(Account account);
 
-    AuthResult LogIn(Account account);
-
-    void LogOut();
+    UniTask LogOutAsync();
 }
