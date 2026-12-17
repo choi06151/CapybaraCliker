@@ -1,6 +1,7 @@
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-// 플레이어 데이터 저장소를 하나만 들고 있다가 재화와 업그레이드 매니저에게 나눠 주는 매니저
+// 로그인한 플레이어의 데이터 저장소를 들고 있다가 재화와 업그레이드 매니저에게 나눠 주는 매니저
 public class PlayerDataManager : SingletonBehavior<PlayerDataManager>
 {
     private PlayerDataRepository _repository;
@@ -17,8 +18,16 @@ public class PlayerDataManager : SingletonBehavior<PlayerDataManager>
             return;
         }
 
-        // 통합 저장소를 만들고 씬이 바뀌어도 남긴다
-        _repository = new PlayerDataRepository();
+        // 씬이 바뀌어도 남긴다
         DontDestroyOnLoad(gameObject);
+    }
+
+    public async UniTask LoadAsync()
+    {
+        // 로그인으로 받은 액세스 토큰으로 저장소를 만든다
+        _repository = new PlayerDataRepository(AccountManager.Instance.AccessToken);
+
+        // 서버에서 플레이어 데이터를 불러온다
+        await _repository.LoadAsync();
     }
 }

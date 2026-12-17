@@ -73,6 +73,21 @@ public class UI_Login : MonoBehaviour
             return;
         }
 
+        // 로그인에 성공하면 서버에서 내 플레이어 데이터를 불러온다
+        _messageText.text = "데이터 불러오는 중...";
+        try
+        {
+            await PlayerDataManager.Instance.LoadAsync();
+        }
+        catch (Exception exception)
+        {
+            // 불러오지 못하면 게임을 시작하지 않고 다시 시도할 수 있게 한다
+            Debug.LogError(exception.Message);
+            _isLoading = false;
+            _messageText.text = "데이터를 불러오지 못했습니다. 다시 시도해 주세요.";
+            return;
+        }
+
         // 성공하면 로딩 화면을 보이며 GameScene을 연다
         StartCoroutine(LoadGameScene());
     }
