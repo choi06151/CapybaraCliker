@@ -4,7 +4,7 @@ using System;
 public class CurrencyManager : SingletonBehavior<CurrencyManager>
 {
     private readonly Currency[] _balances = new Currency[(int)CurrencyType.Count];
-    private readonly ICurrencyRepository _repository = new PlayerPrefsCurrencyRepository();
+    private ICurrencyRepository _repository;
 
     // 재화가 바뀔 때 알린다
     public event Action OnCurrencyChanged;
@@ -17,6 +17,9 @@ public class CurrencyManager : SingletonBehavior<CurrencyManager>
         {
             return;
         }
+
+        // 통합 저장소를 받는다
+        _repository = PlayerDataManager.Instance.CurrencyRepository;
 
         // 저장된 잔액을 모두 불러온다 (배열 기본값은 종류가 Gold로 고정되므로 전부 채운다)
         for (int i = 0; i < _balances.Length; i++)
