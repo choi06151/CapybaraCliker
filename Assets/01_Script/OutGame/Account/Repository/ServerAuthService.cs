@@ -30,7 +30,7 @@ public class ServerAuthService : IAuthService
     private class LoginResponseDto
     {
         public string email;
-        public string token;
+        public string access_token;
     }
 
     // 로그아웃할 때 서버에 보내는 JSON 모양
@@ -68,8 +68,8 @@ public class ServerAuthService : IAuthService
         // 성공이면 서버가 준 세션 토큰을 들고 있는다
         if (response.IsSuccess)
         {
-            _token = JsonUtility.FromJson<LoginResponseDto>(response.Body).token;
-            return AuthResult.Success();
+            _token = JsonUtility.FromJson<LoginResponseDto>(response.Body).access_token;
+            return AuthResult.Success(_token);
         }
 
         // 서버가 알려 준 상태 코드에 맞는 까닭을 돌려준다

@@ -9,6 +9,9 @@ public class AccountManager : SingletonBehavior<AccountManager>
     // 로그인 중인 이메일이다. 로그인 중이 아니면 null이다.
     public string LoggedInEmail { get; private set; }
 
+    // 로그인하면 서버가 준 액세스 토큰이다. 로그인 중이 아니면 null이다.
+    public string AccessToken { get; private set; }
+
     public bool IsLoggedIn => LoggedInEmail != null;
 
     // 로그인 상태가 바뀔 때 알린다
@@ -27,6 +30,7 @@ public class AccountManager : SingletonBehavior<AccountManager>
         if (result.IsSuccess)
         {
             LoggedInEmail = account.Email;
+            AccessToken = result.AccessToken;
             OnLoginStateChanged?.Invoke();
         }
 
@@ -43,6 +47,7 @@ public class AccountManager : SingletonBehavior<AccountManager>
 
         // 로그인 상태를 먼저 지우고 알린 뒤, 서버에 세션을 지우라고 알린다
         LoggedInEmail = null;
+        AccessToken = null;
         OnLoginStateChanged?.Invoke();
         await _authService.LogOutAsync();
     }
