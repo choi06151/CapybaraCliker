@@ -128,7 +128,7 @@ public class UI_Login : MonoBehaviour
         switch (reason)
         {
             case AuthFailReason.AccountNotFound:
-                return "가입하지 않은 이메일입니다.";
+                return "이메일 또는 비밀번호가 올바르지 않습니다.";
             case AuthFailReason.WrongPassword:
                 return "비밀번호가 맞지 않습니다.";
             case AuthFailReason.ServerError:

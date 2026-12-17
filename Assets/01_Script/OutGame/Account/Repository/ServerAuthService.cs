@@ -7,12 +7,10 @@ public class ServerAuthService : IAuthService
 {
     private const string RegisterPath = "/auth/register";
     private const string LoginPath = "/auth/login";
-    private const string LogoutPath = "/auth/logout";
 
     // 서버가 상태 코드로 알려 주는 실패
-    private const long EmailAlreadyExistsCode = 409;
-    private const long AccountNotFoundCode = 404;
-    private const long WrongPasswordCode = 401;
+    private const long EmailAlreadyExistsCode = 400;
+    private const long LoginFailedCode = 401;
 
     // 로그인하면 서버가 준 세션 토큰이다. 로그인 중이 아니면 null이다.
     private string _token;
@@ -31,13 +29,6 @@ public class ServerAuthService : IAuthService
     {
         public string email;
         public string access_token;
-    }
-
-    // 로그아웃할 때 서버에 보내는 JSON 모양
-    [Serializable]
-    private class LogoutRequestDto
-    {
-        public string token;
     }
 
     public async UniTask<AuthResult> SignUpAsync(Account account)
@@ -72,30 +63,20 @@ public class ServerAuthService : IAuthService
             return AuthResult.Success(_token);
         }
 
-        // 서버가 알려 준 상태 코드에 맞는 까닭을 돌려준다
-        switch (response.StatusCode)
+        // 서버는 없는 이메일과 틀린 비밀번호를 구별하지 않고 401 하나로 알려 준다
+        if (response.StatusCode == LoginFailedCode)
         {
-            case AccountNotFoundCode:
-                return AuthResult.Fail(AuthFailReason.AccountNotFound);
-            case WrongPasswordCode:
-                return AuthResult.Fail(AuthFailReason.WrongPassword);
-            default:
-                return AuthResult.Fail(AuthFailReason.ServerError);
+            return AuthResult.Fail(AuthFailReason.AccountNotFound);
         }
+
+        return AuthResult.Fail(AuthFailReason.ServerError);
     }
 
-    public async UniTask LogOutAsync()
+    public UniTask LogOutAsync()
     {
-        // 로그인 중이 아니면 보낼 것이 없다
-        if (_token == null)
-        {
-            return;
-        }
-
-        // 서버에 세션을 지우라고 알리고, 응답과 상관없이 토큰은 버린다
-        string json = JsonUtility.ToJson(new LogoutRequestDto { token = _token });
+        // 서버에는 로그아웃 요청이 없으므로 들고 있던 토큰만 버린다
         _token = null;
-        await ServerApi.PostAsync(LogoutPath, json);
+        return UniTask.CompletedTask;
     }
 
     private static string ToJson(Account account)
